@@ -193,6 +193,13 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @keyframes csvin{from{opacity:0}}@keyframes csvout{to{opacity:0}}
 #cst{position:fixed;left:50%;top:18%;z-index:160;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;background:#1b1608;color:#f2c94c;border:1px solid #f2c94c;border-radius:30px;padding:10px 18px;opacity:0;pointer-events:none;box-shadow:0 0 24px rgba(242,201,76,.5)}
 #cst span{color:#e8dcb0;font-size:13px;white-space:nowrap}#cst b{white-space:nowrap}#cst.on{animation:cst 3s forwards}@keyframes cst{0%{opacity:0;transform:translate(-50%,-30%)}10%{opacity:1;transform:translate(-50%,-50%)}85%{opacity:1}100%{opacity:0}}
+#cred{position:fixed;inset:0;z-index:300;background:#000;color:#fff;overflow:hidden;animation:crin .5s}#cred.out{animation:crout .4s forwards}
+@keyframes crin{from{opacity:0}}@keyframes crout{to{opacity:0}}
+#cred .crs{position:absolute;left:0;right:0;top:0;text-align:center;padding:0 24px;will-change:transform}
+#cred .crs img{width:120px;height:120px;border-radius:18px;box-shadow:0 0 40px rgba(160,80,255,.6)}
+#cred h1{font-size:40px;margin:18px 0 4px;letter-spacing:1px}#cred h3{margin:90px 0 10px;font-size:14px;letter-spacing:3px;text-transform:uppercase;color:#b79cff;font-weight:600}
+#cred .crn{font-size:30px;font-weight:800;margin:0}#cred .crk{color:#9a9a9a;margin:6px 0 0;font-size:15px}#cred .crt{margin:120px 0 0;font-size:20px;color:#ddd}
+#crx{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:20px;padding:0}
 .mcards [hidden]{display:none!important}
 .mnav{display:flex;align-items:center;gap:10px;margin:4px 0 12px;grid-column:1/-1}
 .mnav button{display:flex;align-items:center;gap:2px;padding:8px 12px 8px 6px;font-weight:700}.mnav h2{margin:0;font-size:22px}
@@ -450,11 +457,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    <button class="mt" data-go="two"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0 2c3.3 0 7 1.6 7 4v3H1v-3c0-2.4 3.7-4 7-4Zm8.5-2.1a3.5 3.5 0 1 0 0-7 5.9 5.9 0 0 1 0 7ZM17 13c2.8.4 6 1.7 6 3.9V20h-6v-3c0-1.5-.6-2.9-1.7-3.9.6-.1 1.1-.1 1.7-.1Z"/></svg><b>Two Players</b><span>One device</span></button>
    <button class="mt" data-go="cases"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 7 12 2l9 5v10l-9 5-9-5V7Zm9 2.3L18.6 6 12 4.3 5.4 6 12 9.3Zm-7 7.5 6 3.3v-8.9L5 7.9v8.9Zm8 3.3 6-3.3V7.9l-6 3.3v8.9Z"/></svg><b>Cases</b><span id="mtKeys">0 keys</span></button>
    <button class="mt" data-go="account"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10Zm0 2c4.4 0 9 2.2 9 5v3H3v-3c0-2.8 4.6-5 9-5Z"/></svg><b>Account</b><span id="mtAcc">Sign in</span></button>
-   <button class="mt" data-go="prefs"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m19.4 13 .1-1-.1-1 2.1-1.6-2-3.5-2.5 1a7.8 7.8 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.8 7.8 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11l-.1 1 .1 1-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5-2.2-1.6ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg><b>Settings</b><span>Theme</span></button>
+   <button class="mt" data-go="prefs"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m19.4 13 .1-1-.1-1 2.1-1.6-2-3.5-2.5 1a7.8 7.8 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.8 7.8 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11l-.1 1 .1 1-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5-2.2-1.6ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg><b>Settings</b><span>Theme · Credits</span></button>
   </div>
   <div class="card" id="pcard" data-pg="account" hidden></div>
   <div class="card" id="cscard" data-pg="cases" hidden></div>
   <div class="card" data-pg="prefs" hidden><h2>Theme</h2><p>Auto follows your phone’s light or dark mode.</p><div class="seg" id="thm"><button data-t="auto" class="on">Auto</button><button data-t="dark">Dark</button><button data-t="light">Light</button></div></div>
+  <div class="card" data-pg="prefs" hidden><h2>Credits</h2><p>The people who made JoJo Chess.</p><button class="big" id="credb">Show credits</button></div>
   <div class="card tcc" data-pg="ai two online" hidden><h2>Time control</h2><p>Minutes per player + seconds added after every move, like in tournaments.</p><div class="seg" id="tc"><button data-m="3" data-i="2">3 + 2</button><button data-m="5" data-i="3" class="on">5 + 3</button><button data-m="10" data-i="5">10 + 5</button><button data-m="15" data-i="10">15 + 10</button></div></div>
   <div class="card" data-pg="ai" hidden>
     <h2>Vs Computer</h2>
@@ -1476,6 +1484,17 @@ $("mback").onclick=()=>{if(location.hash)history.back();else goPage("home")};
 window.addEventListener("hashchange",()=>goPage(location.hash.slice(1)||"home",false));
 $("lvl").addEventListener("click",()=>setTimeout(mtUpd));
 goPage(location.hash.slice(1)||"home",false);
+
+// ----- credits
+function credits(){let e=$("cred");if(e)e.remove();e=document.createElement("div");e.id="cred";
+ e.innerHTML=`<div class="crs"><img src="${$("logo").src}" alt=""><h1>JoJo Chess</h1><p class="crk">Chess with Stands</p>
+ <h3>Created by</h3><p class="crn">Invincible</p>
+ <h3>Victory cutscene edits</h3><p class="crn">gilioedit</p><p class="crk">@gilioedit on TikTok</p>
+ <p class="crt">Thank you for playing!</p></div><button id="crx" aria-label="Close credits">✕</button>`;
+ document.body.appendChild(e);const c=e.querySelector(".crs"),H=innerHeight,h=c.offsetHeight,D=Math.max(14000,(H+h)*16);
+ const a=c.animate([{transform:`translateY(${H}px)`},{transform:`translateY(${-h}px)`}],{duration:D,easing:"linear"});
+ const close=()=>{a.cancel();e.classList.add("out");setTimeout(()=>e.remove(),400)};a.onfinish=close;$("crx").onclick=close}
+$("credb").onclick=credits;
 $("qf").onclick=findMatch;
 // ----- reports + owner moderation
 function openRpt(){if(!NET.oid||NET.rep||!FU)return;$("rpn").textContent="Why are you reporting "+(NET.oname||"this player")+"?";$("rpm").textContent="";$("rpd").hidden=false}
