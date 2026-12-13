@@ -1351,7 +1351,7 @@ function onlineHint(){const s=$("nst");if(!s||NET.gid||NET.qref||NET.room)return
 function needIn(){if(!FB){onlineHint();return false}if(!FU){nst("Sign in first: Menu → Account.");return false}if(CLOUD&&CLOUD.banned===true){nst("Your account is banned from online play.");return false}return true}
 function setQ(on){const f=$("qf"),c=$("qc");if(f)f.hidden=on;if(c)c.hidden=!on}
 function hostStart(gid){NET.room&&FB.m.deleteDoc(NET.room).catch(()=>{});NET.room=null;listenGame(gid,"w");mode="net";ME="w";send(hiMsg());send({t:"cfg",tc:tcMin,inc:tcInc});setQ(false);start()}
-function joinAs(gid){mode="net";ME="b";listenGame(gid,"b");send(hiMsg());setQ(false);nst("Connected. Waiting for the host…")}
+function joinAs(gid){gameOn=false;over=false;mode="net";ME="b";listenGame(gid,"b");send(hiMsg());setQ(false);nst("Connected. Waiting for the host…")}
 const newGid=()=>FU.uid.slice(0,6)+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 async function claim(c){const m=FB.m,db=FB.db,gid=newGid();let ok=false;
  await m.runTransaction(db,async tx=>{const ref=m.doc(db,"queue",c.id),s=await tx.get(ref);if(!s.exists()||s.data().gid)return;tx.update(ref,{gid,opp:FU.uid});tx.set(m.doc(db,"games",gid),{w:c.id,b:FU.uid,tc:c.tc,inc:c.inc,created:Date.now()});ok=true});return ok?gid:null}
@@ -1360,7 +1360,7 @@ async function scanQueue(myTs){const m=FB.m,db=FB.db,k=tcMin+"+"+tcInc,me=FU.uid
  const cs=qs.docs.map(d=>Object.assign({id:d.id},d.data())).filter(c=>c.id!=me&&!c.gid&&Date.now()-c.ts<90000&&(!myTs||c.t0<myTs||(c.t0==myTs&&c.id<me))).sort((a,b)=>a.t0-b.t0);
  for(const c of cs){if(NET.cancel)return true;const gid=await claim(c);if(gid){if(NET.qref){m.deleteDoc(NET.qref).catch(()=>{});NET.qref=null}clearInterval(NET.t3);tcMin=c.tc;tcInc=c.inc;nst("Opponent found: "+(c.name||"Player")+". Starting…");joinAs(gid);return true}}return false}
 async function findMatch(){if(!needIn())return;netClose();NET.cancel=0;NET.rnd=1;setQ(true);nst("Looking for an opponent ("+tcMin+" + "+tcInc+")…");const m=FB.m,db=FB.db,me=FU.uid;
- try{if(await scanQueue(0))return;if(NET.cancel)return;const t0=Date.now(),ref=m.doc(db,"queue",me);await m.setDoc(ref,{k:tcMin+"+"+tcInc,tc:tcMin,inc:tcInc,t0,ts:t0,gid:null,name:myName()});NET.qref=ref;
+ try{if(await scanQueue(0))return;if(NET.cancel)return;const t0=Date.now(),ref=m.doc(db,"queue",me);try{const old=await m.getDoc(ref);const ov=old.exists()&&old.data();if(ov&&ov.gid&&Date.now()-ov.ts<90000&&ov.k==tcMin+"+"+tcInc){m.deleteDoc(ref).catch(()=>{});nst("Opponent found! Starting…");hostStart(ov.gid);return}}catch(e){}if(NET.cancel)return;await m.setDoc(ref,{k:tcMin+"+"+tcInc,tc:tcMin,inc:tcInc,t0,ts:t0,gid:null,name:myName()});NET.qref=ref;
   NET.un.push(m.onSnapshot(ref,s=>{const v=s.data();if(v&&v.gid&&!NET.gid){clearInterval(NET.t3);m.deleteDoc(ref).catch(()=>{});NET.qref=null;nst("Opponent found! Starting…");hostStart(v.gid)}}));
   let n=0;NET.t3=setInterval(async()=>{if(NET.gid||NET.cancel)return;n++;m.updateDoc(ref,{ts:Date.now()}).catch(()=>{});try{await scanQueue(t0)}catch(e){}if(!NET.gid)nst("Looking for an opponent… "+(n*5)+" s")},5000)}
  catch(e){nst("Matchmaking problem: "+(e.code||e.message));setQ(false)}}
@@ -1954,7 +1954,7 @@ const abc=pl=>{if(S.turn!=pl||over||busy||X||!ST[pl]||S.ply<CD[pl]||(mode=="ai"&
 $("ab").onclick=()=>abc(BC);$("ab2").onclick=()=>abc(opp(BC));
 [$("kn"),$("kn2")].forEach((e,ix)=>e.onclick=()=>{if(!X){const pl=ix?opp(BC):BC;if(ST[pl]=="sw"){if(swEvoOK(pl)&&S.turn==pl&&!busy&&!over&&!(mode=="ai"&&pl!="w")){send({t:"evg",c:pl});swEvolve(pl)}return}if(ST[pl]=="gb"){if(S.turn==pl&&!busy&&!over&&!(mode=="ai"&&pl!="w")&&S.ply>=GCD[pl]){if(NODISC[pl]){send({t:"wst",c:pl});wasteAb(pl);return}gsStart(pl)}return}if(ST[pl]=="ws"){if(wsEvoOK(pl)&&S.turn==pl&&!busy&&!over&&!(mode=="ai"&&pl!="w")){send({t:"evo",c:pl});wsEvolve(pl)}return}if(ST[pl]=="cm"){if(mihOK(pl)&&S.turn==pl&&!busy&&!over&&!(mode=="ai"&&pl!="w")){send({t:"mih",c:pl});mihRun(pl)}return}if(ST[pl]=="sm"&&S.turn==pl&&!busy&&!over&&!(mode=="ai"&&pl!="w"))smPick(pl,"Z");return}if(!X||(mode=="ai"&&X.c=="b")||(mode=="net"&&X.c!=ME))return;if(X.k=="kc"){send({t:"kb"});kcBlood();return}send({t:"xk"});X.kn=!X.kn;xr()});
 [$("fin"),$("fin2")].forEach((e,ix)=>e.onclick=()=>{if(!X){const pl=ix?opp(BC):BC;if(ST[pl]=="ws"&&S.turn==pl&&!busy&&!over&&!(mode=="ai"&&pl!="w")&&discOK(pl)){send({t:"disc",c:pl});discRun(pl)}return}if(!X||(mode=="ai"&&X.c=="b")||(mode=="net"&&X.c!=ME))return;send({t:"xe"});xend()});
-function menu(){$("prof").hidden=true;$("rsc").hidden=true;pcard();if(mode=="net"){netClose();mode="ai"}killX();$("over").hidden=true;$("game").hidden=true;$("pick").hidden=true;$("menu").hidden=false}
+function menu(){gameOn=false;$("prof").hidden=true;$("rsc").hidden=true;pcard();if(mode=="net"){netClose();mode="ai"}killX();$("over").hidden=true;$("game").hidden=true;$("pick").hidden=true;$("menu").hidden=false}
 $("vsai").onclick=()=>{mode="ai";start()};$("vs2").onclick=()=>{mode="two";start()};
 $("back").onclick=menu;$("overMenu").onclick=menu;$("again").onclick=start;$("overNew").onclick=start;
 
