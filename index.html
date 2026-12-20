@@ -1308,6 +1308,7 @@ $("rs").onclick=()=>{if(over||!gameOn)return;$("rsc").hidden=false};$("rsn").onc
 $("rsy").onclick=()=>{$("rsc").hidden=true;if(over||!gameOn)return;const w=mode=="net"?ME:mode=="ai"?"w":S.turn;if(mode=="net")send({t:"rs"});resign(w)};
 // ===== Firebase: accounts + online play
 const FBC={apiKey:"AIzaSyAsg7b3aaeHlR7FqKfA2OkFbprIOn4Mqb4",authDomain:"jojo-chess-65340.firebaseapp.com",projectId:"jojo-chess-65340",storageBucket:"jojo-chess-65340.firebasestorage.app",messagingSenderId:"891144790692",appId:"1:891144790692:web:94d6f97672f0714fe0bc31"};
+const INAPP=/JoJoChessApp/.test(navigator.userAgent),APKURL="https://github.com/nikghghghg/Jojo-chess-/releases/download/app/JoJo-Chess.apk";
 let FB=null,FU=null,CLOUD=null,CST=0,FBTRY=false,PENDN="";
 async function fbInit(){FBTRY=true;try{let m;if(window.__FBMOCK)m=window.__FBMOCK;else{const u="https://www.gstatic.com/firebasejs/10.12.2/";const r=await Promise.all([import(u+"firebase-app.js"),import(u+"firebase-auth.js"),import(u+"firebase-firestore.js")]);m=Object.assign({},...r)}
  const app=m.initializeApp(FBC);FB={m,auth:m.getAuth(app),db:m.getFirestore(app)};if(m.getRedirectResult)m.getRedirectResult(FB.auth).catch(e=>authMsg(e));
@@ -1337,7 +1338,7 @@ function authUI(c){c.innerHTML=`<h2>Your account</h2><p>Sign in to keep your sta
  <button class="big" id="ag">Continue with Google</button>
  <div class="af"><input id="ae" type="email" placeholder="Email" autocomplete="email"><input id="ap" type="password" placeholder="Password (6+ characters)" autocomplete="current-password"><input id="an" placeholder="Name (for new accounts)" maxlength="16" autocomplete="nickname"></div>
  <div class="prow"><button id="ai">Sign in</button><button id="au">Create account</button></div><button id="ar" class="lnk">Forgot password?</button><p id="amsg" class="amsg"></p>`;
- const m=FB.m;$("ag").onclick=async()=>{$("amsg").textContent="";const pv=new m.GoogleAuthProvider();try{await m.signInWithPopup(FB.auth,pv)}catch(e){if(e.code=="auth/popup-blocked"||e.code=="auth/operation-not-supported-in-this-environment"){try{await m.signInWithRedirect(FB.auth,pv)}catch(x){authMsg(x)}}else authMsg(e)}};
+ const m=FB.m;$("ag").onclick=async()=>{$("amsg").textContent="";if(INAPP){$("amsg").textContent="Google sign-in doesn't work inside the app. Sign in with email and password. Signed up with Google? Enter your email and tap \"Forgot password?\" to set a password.";return}const pv=new m.GoogleAuthProvider();try{await m.signInWithPopup(FB.auth,pv)}catch(e){if(e.code=="auth/popup-blocked"||e.code=="auth/operation-not-supported-in-this-environment"){try{await m.signInWithRedirect(FB.auth,pv)}catch(x){authMsg(x)}}else authMsg(e)}};
  const em=()=>$("ae").value.trim(),pw=()=>$("ap").value;
  $("ai").onclick=async()=>{$("amsg").textContent="Signing in…";try{await m.signInWithEmailAndPassword(FB.auth,em(),pw())}catch(e){authMsg(e)}};
  $("au").onclick=async()=>{$("amsg").textContent="Creating account…";PENDN=$("an").value.trim();try{const r=await m.createUserWithEmailAndPassword(FB.auth,em(),pw());const n=$("an").value.trim();if(n&&m.updateProfile){await m.updateProfile(r.user,{displayName:n});if(CLOUD){CLOUD.name=n.slice(0,16);cloudSave(true);pcard()}}}catch(e){authMsg(e)}};
@@ -1834,12 +1835,12 @@ function itAi(){if(!itAiWant())return false;const t=itFwd("b"),b2=S.b.slice();b2
 
 
 // ----- installable app (home-screen app on the phone)
-let DIP=null;const isApp=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,onSite=()=>!/claude|anthropic|usercontent/.test(location.hostname)&&location.protocol=="https:";
+let DIP=null;const isApp=()=>INAPP||matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,onSite=()=>!INAPP&&!/claude|anthropic|usercontent/.test(location.hostname)&&location.protocol=="https:";
 function instUI(){const b=$("instb");if(b)b.hidden=isApp()||!(DIP||onSite())}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();DIP=e;instUI()});
 addEventListener("appinstalled",()=>{DIP=null;instUI();const m=$("instm");if(m)m.hidden=true});
 if("serviceWorker" in navigator&&onSite())navigator.serviceWorker.register("sw.js").catch(()=>{});
-$("instb").onclick=async()=>{if(/Android/i.test(navigator.userAgent)&&onSite()){const l=document.createElement("a");l.href="JoJo-Chess.apk";l.download="JoJo-Chess.apk";document.body.appendChild(l);l.click();l.remove();return}
+$("instb").onclick=async()=>{if(/Android/i.test(navigator.userAgent)&&onSite()){const l=document.createElement("a");l.href=APKURL;document.body.appendChild(l);l.click();l.remove();return}
  if(DIP){try{DIP.prompt();await DIP.userChoice}catch(e){}DIP=null;instUI();return}
  let m=$("instm");if(!m){m=document.createElement("div");m.id="instm";m.innerHTML=`<div class="card"><h2>Install JoJo Chess</h2>
   <p><b>Android (Chrome):</b> tap the <b>⋮</b> menu at the top right, then <b>Install app</b> or <b>Add to Home screen</b>.</p>

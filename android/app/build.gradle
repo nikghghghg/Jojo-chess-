@@ -1,0 +1,37 @@
+plugins { id 'com.android.application' }
+
+// Every GitHub build gets a higher version number, so a new APK installs over the old one.
+def run = (System.getenv("GITHUB_RUN_NUMBER") ?: "1") as int
+
+android {
+    namespace 'io.github.nikghghghg.jojochess'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'io.github.nikghghghg.jojochess'
+        minSdk 24
+        targetSdk 34
+        versionCode run
+        versionName "1.0.${run}"
+    }
+    signingConfigs {
+        release {
+            storeFile file('release.keystore')
+            storePassword 'jojochess'
+            keyAlias 'jojo'
+            keyPassword 'jojochess'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    androidResources { noCompress += ['mp4'] }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies { implementation 'androidx.webkit:webkit:1.11.0' }
