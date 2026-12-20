@@ -4,7 +4,7 @@ name: Build Android app
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'cs-*.mp4', 'icon-192.png', 'android/**', '.github/workflows/android.yml']
+    paths: ['cs-*.mp4', 'icon-192.png', 'android/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -36,6 +36,7 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk JoJo-Chess.apk
           gh release view app >/dev/null 2>&1 || gh release create app --title "JoJo Chess for Android" --notes "Download JoJo-Chess.apk and open it on your phone to install."
           gh release upload app JoJo-Chess.apk --clobber
+          gh release edit app --title "JoJo Chess for Android, build ${{ github.run_number }}"
       - uses: actions/upload-artifact@v4
         with:
           name: JoJo-Chess-apk
